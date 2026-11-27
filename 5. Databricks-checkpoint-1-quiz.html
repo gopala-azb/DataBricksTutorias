@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Databricks Checkpoint 1: Quiz on Videos 1-4</title>
+<style>
+:root{--bg:#0c1b33;--panel:#14284a;--line:#27426e;--text:#f1f5fb;--muted:#9fb3d1;--orange:#ff8a3d;--teal:#2fd4c0;--bad:#5b6f93;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+.stage{width:min(100%,1280px);min-height:min(100%,720px);padding:clamp(16px,3vw,48px);display:flex;flex-direction:column;gap:clamp(12px,2vw,28px)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:clamp(14px,1.6vw,20px)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;margin:0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .4s}
+.main{display:grid;grid-template-columns:1fr auto;gap:clamp(16px,3vw,40px);align-items:start}
+h1{font-size:clamp(28px,5vw,64px);line-height:1.1;margin:0 0 .4em}
+h2{font-size:clamp(22px,3.2vw,42px);line-height:1.25;margin:0}
+code{font-family:Consolas,"Courier New",monospace;background:#0a1730;color:var(--teal);padding:.05em .35em;border-radius:5px;font-size:.92em}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,26px);margin:0 0 1.2em;max-width:34em}
+.ring{position:relative;width:clamp(84px,11vw,150px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .t{stroke:var(--line)}
+.ring .p{stroke:var(--orange);stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(32px,5vw,64px)}
+.opts{display:grid;gap:clamp(8px,1.2vw,16px);margin-top:clamp(14px,2.4vw,32px)}
+.opt{display:flex;align-items:center;gap:16px;padding:clamp(10px,1.4vw,18px) clamp(12px,1.8vw,24px);background:var(--panel);border:2px solid var(--line);border-radius:14px;font-size:clamp(16px,2.2vw,30px);transition:background .25s,border-color .25s,opacity .25s}
+.opt span.k{flex:none;width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:50%;background:var(--line);font-weight:700}
+.opt.ok{background:#0f4a47;border-color:var(--teal)}
+.opt.ok span.k{background:var(--teal);color:#06231f}
+.opt.no{opacity:.4}
+.opt.pick{cursor:pointer}
+.opt.pick:hover,.opt.pick:focus-visible{border-color:var(--teal);outline:none}
+.opt.miss{background:#4a2a1c;border-color:var(--orange)}
+.opt.miss span.k{background:var(--orange);color:#2a1300}
+.why{margin-top:clamp(12px,2vw,24px);padding:clamp(12px,1.6vw,20px) clamp(14px,2vw,26px);border-left:6px solid var(--teal);background:var(--panel);border-radius:0 12px 12px 0;font-size:clamp(16px,2vw,26px);display:none}
+.why.on{display:block}
+button{font:inherit;font-size:clamp(16px,2vw,24px);font-weight:700;background:var(--orange);color:#2a1300;border:0;border-radius:12px;padding:.6em 1.4em;cursor:pointer}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button.ghost{background:transparent;color:var(--muted);border:2px solid var(--line)}
+button.big{font-size:clamp(22px,3vw,40px);padding:.7em 1.8em;box-shadow:0 0 0 6px var(--bg),0 0 0 10px var(--teal)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--muted);font-size:clamp(13px,1.4vw,18px)}
+table{border-collapse:collapse;font-size:clamp(16px,2vw,28px);margin:0 0 1em}
+td{padding:.35em 1.2em .35em 0}
+td:first-child{color:var(--orange);font-weight:700}
+.hide{display:none!important}
+@media(max-width:640px){.main{grid-template-columns:1fr}.ring{order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+var SECS = 8, mode = "video", score = 0;
+var Q = [
+ ["Databricks and notebooks","What is Databricks?",["A relational database like SQL Server","A cloud platform to process and analyze data, built on Apache Spark","A reporting tool like Power BI","A programming language"],1,"Databricks is a platform. You write Python or SQL on it, and Spark does the heavy work."],
+ ["Databricks and notebooks","In Databricks Free Edition, what do we attach the notebook to before running cells?",["A virtual machine we create by hand","Our laptop","Serverless compute","An Excel file"],2,"Serverless means we don’t manage any machine. Attach, run, done."],
+ ["Databricks and notebooks","Your notebook’s default language is Python. Which first line makes one cell run as SQL?",["`#sql`","`%sql`","`run sql`","`SQL:`"],1,"The magic command must be the very first line of the cell."],
+ ["Databricks and notebooks","Which magic command creates a text cell for notes and headings?",["`%md`","`%text`","`%note`","`%doc`"],0,"md stands for Markdown. Use it to document your notebook."],
+ ["Loading and exploring data","After reading a CSV with Spark, which object holds the data?",["Array","DataFrame","Dictionary","Notebook"],1,"A DataFrame is like a table in memory, with rows and named columns."],
+ ["Loading and exploring data","In `spark.read.csv(path, header=True)`, what does `header=True` do?",["Deletes the first row","Sorts the data","Uses the first row as column names","Adds a title to the table"],2,"Without it, the columns come out as `_c0`, `_c1` and the real header becomes a data row."],
+ ["Loading and exploring data","Which option makes Spark guess each column’s data type?",["`inferSchema=True`","`guessType=True`","`autoType=True`","`schema=True`"],0,"Always check the types after loading. Guesses can be wrong."],
+ ["Loading and exploring data","What is the full three-part name of a table in Unity Catalog?",["`server.database.table`","`table.schema.catalog`","`workspace.folder.file`","`catalog.schema.table`"],3,"Catalog is the top level, schema is the folder, table is the data."],
+ ["Delta Lake basics","A Delta table is made of Parquet data files plus what?",["A transaction log","An Excel sheet","A CSV copy","Nothing else"],0,"The `_delta_log` folder records every change. That makes UPDATE, DELETE and time travel possible."],
+ ["Delta Lake basics","You run `DELETE FROM sales;` with no WHERE clause. What happens?",["Nothing, it gives an error","Only the first row is deleted","Only duplicate rows are deleted","All rows are deleted"],3,"Always write WHERE with DELETE and UPDATE. The good news: Delta can bring the data back."],
+ ["Delta Lake basics","Which command shows the change history of a Delta table?",["`SHOW CHANGES sales`","`DESCRIBE HISTORY sales`","`SELECT HISTORY sales`","`LIST VERSIONS sales`"],1,"Each version has a number, a time and the operation that created it."],
+ ["Delta Lake basics","Which query reads the table as it was at version 1?",["`SELECT * FROM sales OLD 1`","`SELECT * FROM sales WHERE version = 1`","`SELECT * FROM sales VERSION AS OF 1`","`SELECT * FROM sales BACK 1`"],2,"This is time travel. It shows the old data without changing the current table."]
+];
+var st = document.getElementById("stage"), i = -1, phase = "start", left = SECS, timer = null, C = 2 * Math.PI * 45;
+
+function f(s){ return s.replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+
+function start(){
+  stop(); phase = "start"; i = -1; score = 0;
+  st.innerHTML = '<div><h1>Checkpoint 1: Videos 1 to 4 quiz</h1>' +
+    '<p class="lead">12 questions on notebooks, loading data and Delta Lake. Each question waits while it is read out, then you get 8 seconds to answer.</p>' +
+    '<div class="row"><button id="go">Start video mode</button><button class="ghost" id="play">Play yourself</button><span class="hint">Video mode: Space or Enter also works</span></div></div>';
+  document.getElementById("go").onclick = function(){ mode = "video"; next(); };
+  document.getElementById("play").onclick = function(){ mode = "play"; next(); };
+}
+
+function ask(){
+  var q = Q[i]; left = SECS; phase = mode === "play" ? "play" : "ready";
+  var o = q[2].map(function(t, k){ return '<div class="opt' + (mode === "play" ? ' pick" tabindex="0" onclick="choose(' + k + ')' : '') + '" id="o' + k + '"><span class="k">' + "ABCD"[k] + '</span><div>' + f(t) + '</div></div>'; }).join("");
+  st.innerHTML = '<div class="top"><span>' + q[0] + '</span><div class="bar"><i style="width:' + (i / Q.length * 100) + '%"></i></div><span>Question ' + (i + 1) + ' of ' + Q.length + '</span></div>' +
+    '<div class="main"><div><h2>' + f(q[1]) + '</h2><div class="opts">' + o + '</div><div class="why" id="why"></div></div>' +
+    '<div class="ring' + (mode === "play" ? ' hide' : '') + '" id="ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="45"/><circle class="p" id="arc" cx="50" cy="50" r="45" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg><b id="num">' + SECS + '</b></div></div>' +
+    (mode === "play" ? '<div class="row"><button class="hide" id="skip">Next question</button><span class="hint" id="hn">Choose A, B, C or D</span><span class="hint" id="sc">Score: ' + score + '</span></div>' : '<div class="row"><button id="skip">Start timer</button><span class="hint">Read the question aloud, then press Space to start the 8 seconds</span></div>');
+  document.getElementById("skip").onclick = mode === "play" ? next : run;
+}
+
+function run(){
+  if(phase !== "ready") return;
+  phase = "ask";
+  var b = document.getElementById("skip"); b.textContent = "Show answer now"; b.className = "ghost"; b.onclick = reveal;
+  document.querySelector(".hint").textContent = "Space = show answer, then next";
+  var t0 = Date.now(), arc = document.getElementById("arc"), num = document.getElementById("num");
+  stop();
+  timer = setInterval(function(){
+    var e = (Date.now() - t0) / 1000, r = SECS - e;
+    arc.setAttribute("stroke-dashoffset", C * Math.min(1, e / SECS));
+    num.textContent = Math.max(0, Math.ceil(r));
+    if(r <= 0) reveal();
+  }, 100);
+}
+
+function reveal(){
+  if(phase !== "ask") return;
+  stop(); phase = "reveal"; var q = Q[i];
+  for(var k = 0; k < 4; k++) document.getElementById("o" + k).className = "opt " + (k === q[3] ? "ok" : "no");
+  var w = document.getElementById("why"); w.innerHTML = "<strong>Answer: " + "ABCD"[q[3]] + ".</strong> " + f(q[4]); w.className = "why on";
+  document.getElementById("num").textContent = "✓";
+  var b = document.getElementById("skip"); b.textContent = i === Q.length - 1 ? "See the result" : "Next question"; b.className = ""; b.onclick = next;
+}
+
+function choose(k){
+  if(phase !== "play") return;
+  phase = "reveal"; var q = Q[i], good = k === q[3]; if(good) score++;
+  for(var j = 0; j < 4; j++){ var o = document.getElementById("o" + j); o.className = "opt " + (j === q[3] ? "ok" : (j === k ? "miss" : "no")); o.onclick = null; }
+  var w = document.getElementById("why"); w.innerHTML = "<strong>" + (good ? "Correct!" : "Not quite. Answer: " + "ABCD"[q[3]] + ".") + "</strong> " + f(q[4]); w.className = "why on";
+  document.getElementById("sc").textContent = "Score: " + score;
+  document.getElementById("hn").textContent = "Press Space for the next question";
+  var b = document.getElementById("skip"); b.className = ""; b.textContent = i === Q.length - 1 ? "See my score" : "Next question";
+}
+
+function end(){
+  stop(); phase = "end";
+  st.innerHTML = '<div><h1>' + (mode === "play" ? "You scored " + score + " out of 12" : "Count your score") + '</h1><p class="lead">' + (mode === "play" ? "Here is what your score means." : "Out of 12, how many did you get right?") + '</p>' +
+    '<table><tr><td>10 to 12</td><td>Excellent. You are ready for the next videos.</td></tr>' +
+    '<tr><td>7 to 9</td><td>Good. Revise the round where you lost marks.</td></tr>' +
+    '<tr><td>0 to 6</td><td>No problem. Watch Videos 1 to 4 once more, then try again.</td></tr></table>' +
+    '<p class="lead">Write your score in the comments. Next video: SQL basics.</p>' +
+    '<div class="row">' + (mode === "play" ? '<button class="ghost" id="again">Play again</button>' : '<button id="again">Closing screen</button><span class="hint">Space also works</span>') + '</div></div>';
+  document.getElementById("again").onclick = mode === "play" ? start : closing;
+}
+
+function closing(){
+  stop(); phase = "close";
+  st.innerHTML = '<div><h1>Checkpoint 1: Videos 1 to 4 quiz</h1>' +
+    '<p class="lead">Now try it yourself. Click Play yourself, answer each question, and write your score in the comments. The link is in the description.</p>' +
+    '<div class="row"><button class="big" id="play2">Play yourself</button></div></div>';
+  document.getElementById("play2").onclick = function(){ mode = "play"; score = 0; i = -1; next(); };
+}
+
+function next(){ if(phase === "end") return; i++; if(i >= Q.length) end(); else ask(); }
+
+document.addEventListener("keydown", function(e){
+  if(e.key === " " || e.key === "Enter"){
+    if(e.target && e.target.tagName === "BUTTON") return;
+    e.preventDefault();
+    if(phase === "start"){ mode = "video"; next(); } else if(phase === "reveal") next(); else if(phase === "ready") run(); else if(phase === "ask") reveal(); else if(phase === "end" && mode === "video") closing();
+  } else if(e.key === "r" || e.key === "R"){ start(); }
+  else if(phase === "play" && e.key.length === 1 && "abcd1234".indexOf(e.key.toLowerCase()) > -1){ choose("abcd1234".indexOf(e.key.toLowerCase()) % 4); }
+});
+start();
+</script>
+</body>
+</html>
